@@ -17,6 +17,7 @@ import {
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import courseWaveThumb from '@/assets/images/course-wave-thumb.jpg'
+import AiAvatar from '@/components/common/AiAvatar.vue'
 import AppLogo from '@/components/common/AppLogo.vue'
 import DefaultAvatar from '@/components/common/DefaultAvatar.vue'
 import { useLiquidGlass } from '@/composables/useLiquidGlass'
@@ -367,11 +368,10 @@ onBeforeUnmount(() => {
           <div class="relative z-10">
             <!-- 顶行：发光蓝晶图标 + 轻量标签 -->
             <div class="flex items-center justify-between gap-2">
-              <span
-                class="flex h-8 w-8 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#438bff] via-[#2563eb] to-[#4f46e5] text-white shadow-[0_6px_14px_-3px_rgba(37,99,235,0.52),inset_0_1px_0_rgba(255,255,255,0.48)] transition duration-200 group-hover:scale-105"
-              >
-                <Sparkles class="h-4 w-4" />
-              </span>
+              <AiAvatar
+                class="h-8 w-8 transition duration-200 group-hover:scale-105"
+                rounded-class="rounded-[11px]"
+              />
               <span
                 class="rounded-full bg-white/65 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-blue-600 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8),0_0_0_0.5px_rgba(29,78,216,0.12)]"
               >

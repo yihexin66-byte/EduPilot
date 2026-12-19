@@ -2,7 +2,6 @@
 import {
   AlertCircle,
   BookOpen,
-  BotMessageSquare,
   FileText,
   Lightbulb,
   Loader2,
@@ -10,12 +9,12 @@ import {
   PanelLeft,
   RotateCcw,
   Send,
-  Sparkles,
   Trash2,
   X,
 } from 'lucide-vue-next'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import AiAvatar from '@/components/common/AiAvatar.vue'
 import MarkdownRenderer from '@/components/common/MarkdownRenderer.vue'
 import StateError from '@/components/common/StateError.vue'
 import StateLoading from '@/components/common/StateLoading.vue'
@@ -425,14 +424,14 @@ onMounted(() => {
     <!-- 3. 双栏 AI 助教工作区 -->
     <div
       v-else
-      class="ep-card grid h-[calc(100vh-11.5rem)] min-h-[560px] grid-cols-1 overflow-hidden lg:grid-cols-12"
+      class="ep-card grid h-[calc(100vh-11.5rem)] min-h-[560px] grid-cols-1 grid-rows-[minmax(0,1fr)] overflow-hidden lg:grid-cols-12"
     >
       <!-- ==================== 左侧栏：对话历史与新建对话 ==================== -->
       <aside
-        class="flex-col border-r border-slate-200/80 bg-slate-50/70 lg:col-span-4 lg:flex xl:col-span-3"
+        class="min-h-0 flex-col overflow-hidden border-r border-slate-200/80 bg-slate-50/70 lg:col-span-4 lg:flex xl:col-span-3"
         :class="mobileHistoryOpen ? 'flex' : 'hidden lg:flex'"
       >
-        <div class="border-b border-slate-200/70 p-3.5">
+        <div class="shrink-0 border-b border-slate-200/70 p-3.5">
           <button
             type="button"
             class="ep-btn-primary w-full !py-2 text-xs disabled:opacity-60"
@@ -445,7 +444,7 @@ onMounted(() => {
           </button>
         </div>
 
-        <div class="flex-1 space-y-1 overflow-y-auto p-2.5">
+        <div class="min-h-0 flex-1 space-y-1 overflow-y-auto p-2.5">
           <p class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             历史会话（{{ conversations.length }}）
           </p>
@@ -493,12 +492,12 @@ onMounted(() => {
 
       <!-- ==================== 右侧栏：AI 对话窗口 ==================== -->
       <section
-        class="flex flex-col bg-white lg:col-span-8 xl:col-span-9"
+        class="min-h-0 flex-col overflow-hidden bg-white lg:col-span-8 xl:col-span-9"
         :class="mobileHistoryOpen ? 'hidden lg:flex' : 'flex'"
       >
         <!-- 对话顶部工具栏 -->
         <header
-          class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-5"
+          class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-5"
         >
           <div class="flex min-w-0 items-center gap-2.5">
             <button
@@ -551,7 +550,7 @@ onMounted(() => {
         <!-- 若携带了具体章节上下文，展示清晰提示标签 -->
         <div
           v-if="activeLessonContext"
-          class="flex items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50/60 px-4 py-2 text-xs text-indigo-800 sm:px-5"
+          class="flex shrink-0 items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50/60 px-4 py-2 text-xs text-indigo-800 sm:px-5"
         >
           <div class="flex min-w-0 items-center gap-1.5">
             <FileText class="h-3.5 w-3.5 shrink-0 text-indigo-600" />
@@ -570,7 +569,7 @@ onMounted(() => {
         </div>
 
         <!-- 消息滚动展示区域 -->
-        <div ref="messageListRef" class="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
+        <div ref="messageListRef" class="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
           <!-- 切换会话加载消息中 -->
           <div
             v-if="loadingMessages"
@@ -585,11 +584,7 @@ onMounted(() => {
             v-else-if="messages.length === 0"
             class="mx-auto flex max-w-lg flex-col items-center justify-center py-12 text-center"
           >
-            <div
-              class="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200/70"
-            >
-              <BotMessageSquare class="h-6 w-6" />
-            </div>
+            <AiAvatar class="h-12 w-12" rounded-class="rounded-[16px]" />
             <h3 class="mt-4 text-base font-semibold text-slate-900">
               随时向 EduPilot AI 助教提问
             </h3>
@@ -607,12 +602,7 @@ onMounted(() => {
               :class="msg.role === 'user' ? 'justify-end' : 'justify-start'"
             >
               <!-- AI 头像 -->
-              <div
-                v-if="msg.role === 'assistant'"
-                class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-indigo-300 shadow-xs"
-              >
-                <Sparkles class="h-4 w-4" />
-              </div>
+              <AiAvatar v-if="msg.role === 'assistant'" class="mt-0.5 h-9 w-9" />
 
               <!-- 气泡内容 -->
               <div
@@ -633,11 +623,7 @@ onMounted(() => {
 
           <!-- AI 正在思考中状态 -->
           <div v-if="sending" class="flex items-start gap-3">
-            <div
-              class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-indigo-300"
-            >
-              <Loader2 class="h-4 w-4 animate-spin" />
-            </div>
+            <AiAvatar class="mt-0.5 h-9 w-9" thinking />
             <div
               class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500"
             >
@@ -666,7 +652,7 @@ onMounted(() => {
         </div>
 
         <!-- 底部快捷提问 + 消息输入框 -->
-        <div class="border-t border-slate-100 bg-slate-50/50 px-4 py-3.5 sm:px-5">
+        <div class="shrink-0 border-t border-slate-100 bg-slate-50/50 px-4 py-3.5 sm:px-5">
           <!-- 三个核心快捷提问按钮 -->
           <div class="mb-2.5 flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
