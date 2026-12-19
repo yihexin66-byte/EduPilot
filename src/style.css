@@ -1,0 +1,355 @@
+@import "tailwindcss";
+@import "./assets/styles/tokens.css";
+
+@theme {
+  --color-navy-950: var(--ep-navy-950);
+  --color-navy-900: var(--ep-navy-900);
+  --color-navy-800: var(--ep-navy-800);
+  --color-brand-50: var(--ep-indigo-50);
+  --color-brand-100: var(--ep-indigo-100);
+  --color-brand-500: var(--ep-indigo-500);
+  --color-brand-600: var(--ep-indigo-600);
+  --color-brand-700: var(--ep-blue-700);
+  --font-sans:
+    "Inter", "SF Pro Display", "HarmonyOS Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #app {
+    min-height: 100%;
+    font-family: var(--font-sans);
+    color: var(--ep-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    /* 更蔚蓝、更有立体层次的多光斑弥散画布（让所有 Liquid Glass 产生真实色彩折射） */
+    background-color: #dce8ff;
+    background-image:
+      radial-gradient(ellipse 52% 46% at 6% 10%, rgba(114, 174, 255, 0.62) 0%, rgba(114, 174, 255, 0) 68%),
+      radial-gradient(ellipse 46% 42% at 14% 82%, rgba(128, 162, 255, 0.58) 0%, rgba(128, 162, 255, 0) 66%),
+      radial-gradient(ellipse 50% 48% at 92% 12%, rgba(140, 164, 255, 0.56) 0%, rgba(140, 164, 255, 0) 68%),
+      radial-gradient(ellipse 48% 44% at 80% 90%, rgba(110, 182, 255, 0.54) 0%, rgba(110, 182, 255, 0) 66%),
+      radial-gradient(ellipse 38% 34% at 48% 46%, rgba(196, 219, 255, 0.55) 0%, rgba(196, 219, 255, 0) 70%),
+      linear-gradient(135deg, #e5efff 0%, #d7e5ff 48%, #e3e8ff 100%);
+    background-attachment: fixed;
+  }
+
+  /* 细腻的自定义滚动条 */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(96, 134, 204, 0.34);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(59, 108, 198, 0.55);
+  }
+}
+
+/* ============================================
+ * Apple Liquid Glass 高折射光学材质组件体系
+ * ============================================ */
+
+/* 1. 内容层水晶毛玻璃卡片（柔和 0.5px 细边，无生硬白边） */
+.ep-card {
+  position: relative;
+  background: var(--ep-glass-bg);
+  background-clip: padding-box;
+  backdrop-filter: blur(var(--ep-glass-blur)) saturate(var(--ep-glass-saturate));
+  -webkit-backdrop-filter: blur(var(--ep-glass-blur)) saturate(var(--ep-glass-saturate));
+  border: 0;
+  border-radius: var(--ep-radius-lg);
+  box-shadow: var(--ep-shadow-sm);
+  transition:
+    transform var(--ep-transition-fast),
+    box-shadow var(--ep-transition-fast),
+    background var(--ep-transition-fast);
+}
+
+.ep-card-hover:hover {
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(246, 250, 255, 0.72) 100%
+  );
+  box-shadow: var(--ep-shadow-md);
+  transform: translateY(-2px);
+}
+
+/* 2. 顶部悬浮玻璃工具栏（无矩形底色硬边界，由内部各液态玻璃胶囊独立悬浮，彻底消除色差接缝） */
+.ep-topbar-glass {
+  background: transparent;
+}
+
+/* 3. 悬浮液态玻璃侧边导航层
+ * 材质移植自 krishviramgama.vercel.app 底部 tabbar 的 .glass：
+ * 近透明白色底 + 轻模糊高饱和 + 上下内描边 + 0.5px 发丝描边 + 135° 镜面渐变边框 + 边缘折射 */
+.ep-sidebar-glass {
+  --glass-tint: rgba(255, 255, 255, 0.04);
+  --glass-blur: 8px;
+  --glass-saturate: 1.6;
+  --glass-brightness: 1;
+  --glass-edge-top: rgba(255, 255, 255, 0.85);
+  --glass-edge-bottom: rgba(255, 255, 255, 0.35);
+  --glass-glow: rgba(255, 255, 255, 0.05);
+  --glass-hairline: rgba(17, 17, 17, 0.09);
+  --glass-rim-a: rgba(255, 255, 255, 0.95);
+  --glass-rim-b: rgba(255, 255, 255, 0.55);
+  --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+  isolation: isolate;
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-refraction, ) blur(var(--glass-blur))
+    saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+  backdrop-filter: var(--glass-refraction, ) blur(var(--glass-blur))
+    saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-edge-top),
+    inset 0 -1px 0.5px var(--glass-edge-bottom),
+    inset 0 0 20px var(--glass-glow),
+    0 0 0 0.5px var(--glass-hairline),
+    var(--glass-shadow);
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s;
+}
+
+/* 135° 镜面渐变 1px 边框（遮罩挖空内容区） */
+.ep-sidebar-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    var(--glass-rim-a) 0%,
+    rgba(255, 255, 255, 0) 32%,
+    rgba(255, 255, 255, 0) 68%,
+    var(--glass-rim-b) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* 4. 侧边栏激活态：与参考 tabbar__indicator 一致的内凹玻璃胶囊 */
+.ep-nav-active {
+  background: rgba(17, 17, 17, 0.06);
+  border: 1px solid transparent;
+  color: #1d4ed8;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.75),
+    inset 0 -0.5px 0.5px rgba(17, 17, 17, 0.06),
+    inset 0 0 0 0.5px rgba(17, 17, 17, 0.04);
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.ep-nav-idle {
+  border: 1px solid transparent;
+  color: #334155;
+}
+
+.ep-nav-idle:hover {
+  background: rgba(17, 17, 17, 0.03);
+  color: #0f172a;
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5);
+}
+
+/* 移动端抽屉覆盖在内容之上，保持原有的高不透明度与强模糊以保证可读性 */
+.ep-sidebar-glass.ep-sidebar-glass--drawer {
+  --glass-tint: rgba(255, 255, 255, 0.9);
+  --glass-blur: 34px;
+  --glass-saturate: 2.1;
+}
+
+/* 系统要求降低透明度时回退为实底（与参考站点一致） */
+@media (prefers-reduced-transparency: reduce) {
+  .ep-sidebar-glass {
+    --glass-tint: rgba(255, 255, 255, 0.9);
+  }
+}
+
+/* 5. 顶栏与浮层液态玻璃胶囊（无外白边，0.5px 柔和淡蓝细边） */
+.ep-pill-glass {
+  background: var(--ep-glass-pill-bg);
+  background-clip: padding-box;
+  backdrop-filter: blur(26px) saturate(200%);
+  -webkit-backdrop-filter: blur(26px) saturate(200%);
+  border: 0;
+  box-shadow:
+    0 6px 18px -8px rgba(29, 78, 216, 0.14),
+    0 0 0 0.5px rgba(29, 78, 216, 0.12),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.6);
+  backface-visibility: hidden;
+  transition:
+    background var(--ep-transition-fast),
+    box-shadow var(--ep-transition-fast),
+    transform var(--ep-transition-fast);
+}
+
+.ep-pill-glass:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(238, 246, 255, 0.78) 100%
+  );
+  box-shadow:
+    0 10px 24px -8px rgba(29, 78, 216, 0.2),
+    0 0 0 0.5px rgba(29, 78, 216, 0.18),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.72);
+  transform: translateY(-0.5px);
+}
+
+/* 主按钮（皇家蓝液态渐变胶囊，无外白边毛刺，边缘顺滑抗锯齿） */
+.ep-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.35rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ep-text-inverse);
+  background: linear-gradient(135deg, #438bff 0%, #2563eb 58%, #1d4ed8 100%);
+  background-clip: padding-box;
+  border: 0;
+  border-radius: 9999px;
+  box-shadow: var(--ep-shadow-blue);
+  cursor: pointer;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    filter var(--ep-transition-fast),
+    transform var(--ep-transition-fast),
+    box-shadow var(--ep-transition-fast);
+}
+
+.ep-btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    0 14px 28px -6px rgba(37, 99, 235, 0.54),
+    0 3px 8px -2px rgba(29, 78, 216, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.ep-btn-primary:active {
+  transform: translateY(0.5px);
+}
+
+/* 次要按钮（高通透毛玻璃底，顺滑边缘无白刺） */
+.ep-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5625rem 1.05rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ep-text-primary);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(238, 245, 255, 0.66) 100%
+  );
+  background-clip: padding-box;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: var(--ep-shadow-xs);
+  cursor: pointer;
+  backface-visibility: hidden;
+  transition:
+    background var(--ep-transition-fast),
+    box-shadow var(--ep-transition-fast),
+    transform var(--ep-transition-fast);
+}
+
+.ep-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 10px 22px -6px rgba(29, 78, 216, 0.16),
+    0 0 0 0.5px rgba(29, 78, 216, 0.2);
+}
+
+/* 统一毛玻璃输入框 */
+.ep-input {
+  width: 100%;
+  padding: 0.6rem 0.875rem;
+  font-size: 0.875rem;
+  color: var(--ep-text-primary);
+  background-color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(168, 194, 240, 0.65);
+  border-radius: var(--ep-radius-sm);
+  outline: none;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.02);
+  transition:
+    border-color var(--ep-transition-fast),
+    box-shadow var(--ep-transition-fast),
+    background-color var(--ep-transition-fast);
+}
+
+.ep-input:focus {
+  background-color: rgba(255, 255, 255, 0.98);
+  border-color: var(--ep-border-focus);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+/* 等宽数字对齐 */
+.ep-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 柔和氛围光球缓慢呼吸漂浮动画（极克制，增强背景生命力） */
+@keyframes epFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(16px, -12px, 0) scale(1.05);
+  }
+}
+
+.ep-ambient-orb {
+  animation: epFloatSlow 18s ease-in-out infinite;
+}
+
+.ep-ambient-orb-delayed {
+  animation: epFloatSlow 22s ease-in-out -7s infinite reverse;
+}
+
+/* 页面路由切换过渡动画 */
+.ep-page-enter-active,
+.ep-page-leave-active {
+  transition: opacity 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ep-page-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.ep-page-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
