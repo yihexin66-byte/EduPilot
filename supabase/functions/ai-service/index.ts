@@ -116,6 +116,11 @@ function getAiConfig() {
   return { chatEndpoint, apiKey, model }
 }
 
+/** 判断是否为默认开启思考模式的 DeepSeek V4 / Flash 系列模型 */
+function isDeepSeekV4Model(model: string): boolean {
+  return /(^|\/)deepseek-(flash|v4)/i.test(model.trim())
+}
+
 /**
  * 统一的 OpenAI 兼容接口调用封装：
  * - 内置 AbortController 超时中断，避免上游大模型无响应时无限挂起
@@ -129,7 +134,7 @@ async function callAiChatCompletion(params: {
   taskLabel: string
 }): Promise<{ content: string; model: string; totalTokens: number | null }> {
   const { chatEndpoint, apiKey, model } = getAiConfig()
-  const timeoutMs = params.timeoutMs ?? 45_000
+  const timeoutMs = params.timeoutMs ?? 60_000
 
   const controller = new AbortController()
   const timerId = setTimeout(() => controller.abort(), timeoutMs)
@@ -143,6 +148,11 @@ async function callAiChatCompletion(params: {
     }
     if (params.jsonMode) {
       requestPayload.response_format = { type: 'json_object' }
+    }
+    // DeepSeek V4 / Flash（如 deepseek-flash -> DeepSeek-V4.1-Flash-1214）默认开启思考模式，
+    // 会忽略 temperature 并显著增加延迟与 Token 消耗；显式关闭以兼顾速度、成本与 JSON 稳定性。
+    if (isDeepSeekV4Model(model)) {
+      requestPayload.thinking = { type: 'disabled' }
     }
 
     aiResponse = await fetch(chatEndpoint, {
@@ -411,7 +421,7 @@ async function handleGenerateCourse(input: GenerateCourseInput) {
     ],
     temperature: 0.6,
     jsonMode: true,
-    timeoutMs: 55_000,
+    timeoutMs: 90_000,
     taskLabel: 'AI 课程生成',
   })
 
@@ -510,7 +520,7 @@ async function handleTutorChat(userClient: SupabaseClient, input: ChatInput) {
       { role: 'user', content: input.message },
     ],
     temperature: 0.5,
-    timeoutMs: 40_000,
+    timeoutMs: 60_000,
     taskLabel: 'AI 助教回复',
   })
 
@@ -581,7 +591,7 @@ ${contentSnippet}`
     ],
     temperature: 0.4,
     jsonMode: true,
-    timeoutMs: 45_000,
+    timeoutMs: 60_000,
     taskLabel: 'AI 章节出题',
   })
 
@@ -688,7 +698,7 @@ ${wrongSamples.length > 0 ? wrongSamples.slice(0, 6).map((s) => `- ${s}`).join('
       { role: 'user', content: userPrompt },
     ],
     temperature: 0.5,
-    timeoutMs: 40_000,
+    timeoutMs: 60_000,
     taskLabel: 'AI 学习总结',
   })
 

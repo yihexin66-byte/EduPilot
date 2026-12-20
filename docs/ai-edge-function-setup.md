@@ -19,9 +19,9 @@ EduPilot 的所有 AI 能力（课程生成 `generate_course`、AI 助教对话 
 
 ### 常见 OpenAI 兼容服务参考配置
 
-- **DeepSeek**：
-  - `AI_API_BASE_URL`：`https://api.deepseek.com/v1`
-  - `AI_MODEL`：`deepseek-chat`
+- **DeepSeek（推荐）**：
+  - `AI_API_BASE_URL`：`https://api.deepseek.com`（也兼容 `https://api.deepseek.com/v1`）
+  - `AI_MODEL`：`deepseek-flash`（官方 API 调用名，对应最新 `DeepSeek-V4.1-Flash-1214`；`ai-service` 已自动为 V4/Flash 关闭默认思考模式以提速并让 `temperature` 生效）
 - **阿里云百炼（通义千问 Qwen）**：
   - `AI_API_BASE_URL`：`https://dashscope.aliyuncs.com/compatible-mode/v1`
   - `AI_MODEL`：`qwen-plus`
@@ -60,7 +60,7 @@ npx supabase login
 npx supabase link --project-ref wrjsdzxizrjwelmxonzg
 
 # 2. 写入服务端 Secrets（请替换为你自己的真实值）
-npx supabase secrets set AI_API_BASE_URL="https://api.deepseek.com/v1" AI_API_KEY="你的真实APIKey" AI_MODEL="deepseek-chat"
+npx supabase secrets set AI_API_BASE_URL="https://api.deepseek.com" AI_API_KEY="你的真实APIKey" AI_MODEL="deepseek-flash"
 
 # 3. 部署 ai-service（由函数内 auth.getUser(jwt) 执行严格身份校验）
 npx supabase functions deploy ai-service --no-verify-jwt
