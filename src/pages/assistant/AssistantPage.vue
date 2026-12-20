@@ -15,6 +15,7 @@ import {
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import AiAvatar from '@/components/common/AiAvatar.vue'
+import BaseSelect, { type SelectOption } from '@/components/common/BaseSelect.vue'
 import MarkdownRenderer from '@/components/common/MarkdownRenderer.vue'
 import StateError from '@/components/common/StateError.vue'
 import StateLoading from '@/components/common/StateLoading.vue'
@@ -79,6 +80,14 @@ const quickPrompts = [
 const activeConversation = computed(
   () => conversations.value.find((c) => c.id === activeConversationId.value) ?? null,
 )
+
+const courseContextOptions = computed<SelectOption<string>[]>(() => [
+  { label: '不限课程上下文', value: '' },
+  ...courses.value.map((c) => ({
+    label: `课程：${c.title}`,
+    value: c.id,
+  })),
+])
 
 function getCourseTitle(courseId: string | null) {
   if (!courseId) return '通用学习'
@@ -521,17 +530,15 @@ onMounted(() => {
 
           <div class="flex items-center gap-2">
             <!-- 关联真实课程上下文选择器 -->
-            <select
+            <BaseSelect
               v-model="selectedCourseId"
+              :options="courseContextOptions"
+              size="sm"
+              align="right"
               aria-label="选择关联课程上下文"
-              class="max-w-[190px] rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none"
+              class="w-[180px] max-w-[196px]"
               @change="handleCourseContextChange"
-            >
-              <option value="">不限课程上下文</option>
-              <option v-for="c in courses" :key="c.id" :value="c.id">
-                课程：{{ c.title }}
-              </option>
-            </select>
+            />
 
             <button
               type="button"

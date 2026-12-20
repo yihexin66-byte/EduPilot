@@ -233,7 +233,7 @@ async function handleGenerateQuiz() {
       </div>
 
       <!-- 双栏学习布局：左侧主讲义 + 右侧学习助手栏 -->
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         <!-- 主讲义内容区 -->
         <article class="ep-card p-6 sm:p-8 lg:col-span-8">
           <header class="border-b border-slate-100 pb-5">
@@ -296,10 +296,12 @@ async function handleGenerateQuiz() {
           </footer>
         </article>
 
-        <!-- 右侧固定学习伴侣栏 -->
-        <aside class="space-y-4 lg:col-span-4">
+        <!-- 右侧吸顶学习伴侣栏（桌面端完整展示在视口内，随阅读保持可见） -->
+        <aside
+          class="flex flex-col gap-3.5 lg:sticky lg:top-4 lg:col-span-4 lg:max-h-[calc(100vh-2rem)]"
+        >
           <!-- 1. AI 根据当前章节一键生成 5 道练习题 -->
-          <div class="ep-card p-5">
+          <div class="ep-card shrink-0 p-4">
             <div class="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <ClipboardCheck class="h-4 w-4 text-indigo-600" />
               <span>学完马上测一测</span>
@@ -310,14 +312,14 @@ async function handleGenerateQuiz() {
 
             <p
               v-if="quizGenerateError"
-              class="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] leading-relaxed text-red-700"
+              class="mt-2.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] leading-relaxed text-red-700"
             >
               {{ quizGenerateError }}
             </p>
 
             <button
               type="button"
-              class="ep-btn-primary mt-4 w-full text-xs disabled:opacity-60"
+              class="ep-btn-primary mt-3 w-full text-xs disabled:opacity-60"
               :disabled="generatingQuiz"
               @click="handleGenerateQuiz"
             >
@@ -327,9 +329,9 @@ async function handleGenerateQuiz() {
             </button>
 
             <!-- 若本章节已生成过测验，提供快捷直达入口 -->
-            <div v-if="lessonQuizzes.length > 0" class="mt-3.5 border-t border-slate-100 pt-3">
+            <div v-if="lessonQuizzes.length > 0" class="mt-3 border-t border-slate-100 pt-2.5">
               <p class="text-[11px] font-medium text-slate-400">本节已有测验：</p>
-              <div class="mt-1.5 space-y-1">
+              <div class="mt-1.5 max-h-24 space-y-1 overflow-y-auto pr-0.5">
                 <RouterLink
                   v-for="q in lessonQuizzes.slice(0, 3)"
                   :key="q.id"
@@ -343,7 +345,7 @@ async function handleGenerateQuiz() {
           </div>
 
           <!-- 2. 带着上下文问 AI 助教 -->
-          <div class="ep-card p-5">
+          <div class="ep-card shrink-0 p-4">
             <div class="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <BotMessageSquare class="h-4 w-4 text-indigo-600" />
               <span>本节内容有疑问？</span>
@@ -356,7 +358,7 @@ async function handleGenerateQuiz() {
                 path: '/app/assistant',
                 query: { courseId: currentCourse.id, lessonId: currentLesson.id },
               }"
-              class="ep-btn-secondary mt-4 w-full text-xs"
+              class="ep-btn-secondary mt-3 w-full text-xs"
             >
               <BotMessageSquare class="h-3.5 w-3.5 text-indigo-600" />
               <span>带着本节内容问助教</span>
@@ -364,16 +366,16 @@ async function handleGenerateQuiz() {
           </div>
 
           <!-- 3. 同课程章节快捷切换 -->
-          <div class="ep-card p-5">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <div class="ep-card flex min-h-0 flex-1 flex-col p-4">
+            <h3 class="shrink-0 text-xs font-semibold uppercase tracking-wider text-slate-400">
               本课程全部章节
             </h3>
-            <nav class="mt-3 space-y-1.5">
+            <nav class="mt-2.5 min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
               <RouterLink
                 v-for="item in siblingLessons"
                 :key="item.id"
                 :to="`/app/lessons/${item.id}`"
-                class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs transition"
+                class="flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-xs transition"
                 :class="
                   item.id === currentLesson.id
                     ? 'bg-indigo-50 font-semibold text-indigo-700 ring-1 ring-indigo-200/70'

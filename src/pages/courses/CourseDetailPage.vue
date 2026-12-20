@@ -13,6 +13,7 @@ import {
 } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import BaseSelect, { type SelectOption } from '@/components/common/BaseSelect.vue'
 import StateEmpty from '@/components/common/StateEmpty.vue'
 import StateError from '@/components/common/StateError.vue'
 import StateLoading from '@/components/common/StateLoading.vue'
@@ -110,6 +111,18 @@ const progressPercent = computed(() => {
 const nextLesson = computed(() => {
   return lessons.value.find((l) => l.progressStatus !== 'completed') ?? lessons.value[0] ?? null
 })
+
+const statusSelectOptions: readonly SelectOption<CourseStatus>[] = [
+  { label: '草稿', value: 'draft' },
+  { label: '学习中', value: 'active' },
+  { label: '已完成', value: 'completed' },
+]
+
+const levelSelectOptions: readonly SelectOption<CourseLevel>[] = [
+  { label: '初学者', value: 'beginner' },
+  { label: '进阶提升', value: 'intermediate' },
+  { label: '深入实战', value: 'advanced' },
+]
 
 async function handleStatusChange(newStatus: CourseStatus) {
   if (!course.value || updatingStatus.value) return
@@ -290,16 +303,16 @@ async function handleConfirmDelete() {
 
               <div class="mt-3 flex items-center justify-between gap-2">
                 <span class="text-[11px] text-slate-500">课程状态</span>
-                <select
-                  :value="course.status"
+                <BaseSelect
+                  :model-value="course.status"
+                  :options="statusSelectOptions"
                   :disabled="updatingStatus"
-                  class="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none disabled:opacity-60"
-                  @change="handleStatusChange(($event.target as HTMLSelectElement).value as CourseStatus)"
-                >
-                  <option value="draft">草稿</option>
-                  <option value="active">学习中</option>
-                  <option value="completed">已完成</option>
-                </select>
+                  size="sm"
+                  align="right"
+                  aria-label="更新课程状态"
+                  class="min-w-[96px]"
+                  @change="handleStatusChange"
+                />
               </div>
             </div>
 
@@ -425,11 +438,13 @@ async function handleConfirmDelete() {
               <label for="edit-level" class="mb-1 block text-xs font-medium text-slate-700">
                 学习水平
               </label>
-              <select id="edit-level" v-model="editLevel" class="ep-input">
-                <option value="beginner">初学者</option>
-                <option value="intermediate">进阶提升</option>
-                <option value="advanced">深入实战</option>
-              </select>
+              <BaseSelect
+                id="edit-level"
+                v-model="editLevel"
+                :options="levelSelectOptions"
+                aria-label="学习水平"
+                class="w-full"
+              />
             </div>
           </div>
 

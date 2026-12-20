@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { BookOpen, Loader2, RefreshCw, Search, Sparkles } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
+import BaseSelect, { type SelectOption } from '@/components/common/BaseSelect.vue'
 import StateEmpty from '@/components/common/StateEmpty.vue'
 import StateError from '@/components/common/StateError.vue'
 import StateLoading from '@/components/common/StateLoading.vue'
@@ -21,6 +22,12 @@ const loadError = ref('')
 const searchKeyword = ref('')
 const selectedSubject = ref('全部')
 const selectedStatus = ref<'all' | CourseStatus>('all')
+const statusOptions: readonly SelectOption<'all' | CourseStatus>[] = [
+  { label: '全部状态', value: 'all' },
+  { label: '学习中', value: 'active' },
+  { label: '已完成', value: 'completed' },
+  { label: '草稿', value: 'draft' },
+]
 const pendingDeleteCourse = ref<Course | null>(null)
 const deleting = ref(false)
 
@@ -107,16 +114,12 @@ onMounted(() => {
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-          <select
+          <BaseSelect
             v-model="selectedStatus"
+            :options="statusOptions"
             aria-label="按学习状态筛选"
-            class="ep-input !w-auto text-xs font-medium"
-          >
-            <option value="all">全部状态</option>
-            <option value="active">学习中</option>
-            <option value="completed">已完成</option>
-            <option value="draft">草稿</option>
-          </select>
+            class="min-w-[116px]"
+          />
 
           <button
             type="button"

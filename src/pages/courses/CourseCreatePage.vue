@@ -13,6 +13,7 @@ import {
 } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import BaseSelect, { type SelectOption } from '@/components/common/BaseSelect.vue'
 import MarkdownRenderer from '@/components/common/MarkdownRenderer.vue'
 import StateEmpty from '@/components/common/StateEmpty.vue'
 import StateError from '@/components/common/StateError.vue'
@@ -40,6 +41,11 @@ const subjectOptions = [
   '人工智能入门',
   '产品与职场',
 ]
+
+const subjectSelectOptions: readonly SelectOption<string>[] = subjectOptions.map((opt) => ({
+  label: opt,
+  value: opt,
+}))
 
 const presetPrompts = [
   {
@@ -198,11 +204,13 @@ async function handleSaveCourse() {
               <label for="course-subject" class="mb-1.5 block text-xs font-medium text-slate-700">
                 学科分类
               </label>
-              <select id="course-subject" v-model="subject" class="ep-input">
-                <option v-for="opt in subjectOptions" :key="opt" :value="opt">
-                  {{ opt }}
-                </option>
-              </select>
+              <BaseSelect
+                id="course-subject"
+                v-model="subject"
+                :options="subjectSelectOptions"
+                aria-label="学科分类"
+                class="w-full"
+              />
             </div>
 
             <div>

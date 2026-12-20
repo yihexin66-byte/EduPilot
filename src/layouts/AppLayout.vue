@@ -466,7 +466,7 @@ onBeforeUnmount(() => {
     <div class="flex min-h-screen flex-col lg:pl-[var(--ep-sidebar-width)]">
       <!-- 顶部液态毛玻璃胶囊工具栏 -->
       <header
-        class="ep-topbar-glass sticky top-0 z-20 flex h-[var(--ep-topbar-height)] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8"
+        class="ep-topbar-glass relative z-20 flex h-[var(--ep-topbar-height)] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8"
       >
         <!-- 左侧：移动端菜单按钮 + 胶囊搜索框（参考图核心特征） -->
         <div class="flex min-w-0 flex-1 items-center gap-3">
